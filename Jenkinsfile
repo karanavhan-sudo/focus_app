@@ -1,20 +1,15 @@
 
 pipeline {
     agent any
-environment {
-    PATH = "/home/avhan/.nvm/versions/node/v23.6.0/bin:${env.PATH}"
-}
-  
-    stages {
-        stage('Start') {
-            steps {
-                echo 'React project CI pipeline started!'
-            }
-        }
 
+    environment {
+        PATH = "/home/avhan/.nvm/versions/node/v23.6.0/bin:${env.PATH}"
+    }
+
+    stages {
         stage('Checkout') {
             steps {
-                echo 'Jenkins has checked out the React project.'
+                echo 'Source code checked out from GitHub'
             }
         }
 
@@ -25,9 +20,22 @@ environment {
             }
         }
 
-        stage('Finish') {
+        stage('Install Dependencies') {
             steps {
-                echo 'React project pipeline completed!'
+                sh 'npm ci'
+            }
+        }
+
+        stage('Production Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+
+        stage('Verify Build') {
+            steps {
+                sh 'ls -lah dist'
+                sh 'test -d dist'
             }
         }
     }
